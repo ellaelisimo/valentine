@@ -1,0 +1,52 @@
+<div class="valentine-page">
+  <h1 class="question">Ты будешь моим Валентинкой?</h1>
+
+  <div class="buttons">
+    <%= link_to "Да", valentine_yes_path, class: "btn btn-yes", data: { turbo: false } %>
+    <%= link_to "Нет", valentine_no_path, id: "no-btn", class: "btn btn-no" %>
+  </div>
+</div>
+
+<script>
+(function() {
+  var btn = document.getElementById('no-btn');
+  if (!btn) return;
+
+  function moveAway(e) {
+    var rect = btn.getBoundingClientRect();
+    var btnCenterX = rect.left + rect.width / 2;
+    var btnCenterY = rect.top + rect.height / 2;
+    var mouseX = e.clientX;
+    var mouseY = e.clientY;
+
+    var dx = btnCenterX - mouseX;
+    var dy = btnCenterY - mouseY;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    // Only move when cursor is fairly close; move slowly so it's catchable
+    if (dist > 180) return;
+    var moveDist = Math.min(22, 10 + 200 / dist);
+
+    var nx = dx / dist;
+    var ny = dy / dist;
+
+    var newX = rect.left + nx * moveDist;
+    var newY = rect.top + ny * moveDist;
+
+    var maxX = window.innerWidth - rect.width - 20;
+    var maxY = window.innerHeight - rect.height - 20;
+    newX = Math.max(20, Math.min(maxX, newX));
+    newY = Math.max(20, Math.min(maxY, newY));
+
+    btn.style.position = 'fixed';
+    btn.style.left = newX + 'px';
+    btn.style.top = newY + 'px';
+    btn.style.right = 'auto';
+    btn.style.transform = 'none';
+  }
+
+  document.addEventListener('mousemove', moveAway);
+  document.addEventListener('touchmove', function(e) {
+    if (e.touches.length) moveAway({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY });
+  });
+})();
+</script>
